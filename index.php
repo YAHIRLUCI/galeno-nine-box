@@ -1,5 +1,5 @@
 <?php
-/* Galeno Nine Box Mark 2 — base v2.3 de Yahir (colores planos de cuadrante) + ajustes Laura Trujillo/Bausch: Bajo-Medio-Alto, campos automaticos en gris, jefe directo/fecha de ingreso/antiguedad, promotability/readiness/feedback, planes 3 periodos con fechas, importador Excel/CSV. Diseno oscuro de ninebox.galeno.info en todo el sitio. */
+/* Galeno Nine Box Mark 3 — base v2.3 de Yahir (colores planos de cuadrante) + ajustes Laura Trujillo/Bausch: Bajo-Medio-Alto, campos automaticos en gris, jefe directo/fecha de ingreso/antiguedad, promotability/readiness/feedback, planes 3 periodos con fechas, importar Excel/CSV y exportar Excel (.xlsx nativo). Diseno oscuro de ninebox.galeno.info en todo el sitio. */
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
 session_start();
@@ -111,9 +111,9 @@ function antiguedad($e){
 function nivelNum($v){
   $n = norm($v);
   if (preg_match('/^[123]$/',$n)) return (int)$n;
-  if (strpos($n,'alto')===0 || $n==='supera') return 3;
-  if (strpos($n,'medio')===0 || $n==='alcanza' || $n==='progreso') return 2;
-  if (strpos($n,'bajo')===0) return 1;
+  if (strpos($n,'alto')===0 || $n==='supera' || $n==='masdeloesperado') return 3;
+  if (strpos($n,'medio')===0 || $n==='alcanza' || $n==='progreso' || $n==='moderado' || $n==='promedio') return 2;
+  if (strpos($n,'bajo')===0 || strpos($n,'debajodelas')===0) return 1;
   return 0;
 }
 function desempenoDe($ev){ return (int)($ev['desempeno'] ?? 0) ?: (ANUAL_MAP[$ev['calif_anual'] ?? ''] ?? 0); }
@@ -138,9 +138,10 @@ function leerCSV($file){
 }
 function claveColumna($titulo){
   $n = norm($titulo);
-  $fijas = ['colaborador'=>'nombre','nombre'=>'nombre','id'=>'num','num'=>'num','numero'=>'num','idhuman'=>'id_human','puesto'=>'puesto',
+  $fijas = ['colaborador'=>'nombre','nombre'=>'nombre','nombredel' . 'empleado'=>'nombre','lider'=>'jefe_directo','clasificacionninebox'=>'cuadrante','id'=>'num','num'=>'num','no'=>'num','numero'=>'num','idhuman'=>'id_human','puesto'=>'puesto',
     'jefedirecto'=>'jefe_directo','fechadeingreso'=>'fecha_ingreso','fechaingreso'=>'fecha_ingreso','antiguedad'=>'antiguedad_ref',
-    'desempeno'=>'desempeno','potencial'=>'potencial','cuadrante'=>'cuadrante','comentario'=>'comentario','sede'=>'sede','area'=>'area'];
+    'desempeno'=>'desempeno','potencial'=>'potencial','cuadrante'=>'cuadrante','comentario'=>'comentario','sede'=>'sede','area'=>'area',
+    'promotabilitysugerido'=>'promotability','promotability'=>'promotability','readynessorientativo'=>'readiness','readinessorientativo'=>'readiness','readiness'=>'readiness'];
   if (isset($fijas[$n])) return $fijas[$n];
   if (strpos($n,'feedback')===0) return 'feedback';
   $i = 0;
@@ -152,13 +153,13 @@ function claveColumna($titulo){
   if (preg_match('/termino|fin$|fechafin/',$n)) return "plan{$i}_fin";
   return "plan{$i}_texto";
 }
-// Importa el formato del cliente (con encabezados) o el CSV simple por posicion
-function importarCSV($file){
-  $filas = leerCSV($file);
+// Importa el formato del cliente (con encabezados) o el CSV simple por posicion.
+// Recibe las filas ya leidas (de CSV o de Excel .xlsx): misma logica para ambos.
+function importarFilas($filas){
   $map = []; $inicio = 0;
   foreach (array_slice($filas,0,15) as $i=>$r) {
     $claves = array_map('claveColumna',$r);
-    if (in_array('nombre',$claves,true) && in_array('colaborador',array_map('norm',$r),true)) {
+    if (in_array('nombre',$claves,true) && (in_array('colaborador',array_map('norm',$r),true) || in_array('lider',array_map('norm',$r),true) || in_array('clasificacionninebox',array_map('norm',$r),true))) {
       foreach ($claves as $c=>$k) if ($k && !isset($map[$k])) $map[$k]=$c;
       $inicio = $i+1; break;
     }
@@ -222,6 +223,193 @@ function importarCSV($file){
     $conEval++;
   }
   return "Se importaron/actualizaron $ok registros ($conEval evaluaciones, $omitidas filas omitidas sin ID o nombre).";
+}
+function importarCSV($file){ return importarFilas(leerCSV($file)); }
+
+// ---- Excel .xlsx nativo, sin librerias externas (ZipArchive + SimpleXML) ----
+function xlsxDisponible(){ return class_exists('ZipArchive') && function_exists('simplexml_load_string'); }
+function colIndiceXLSX($ref){
+  if (!preg_match('/^([A-Z]+)/', strtoupper((string)$ref), $m)) return 0;
+  $n = 0; foreach (str_split($m[1]) as $c) $n = $n*26 + (ord($c)-64);
+  return $n-1;
+}
+function colLetraXLSX($i){
+  $s = ''; $i++;
+  while ($i > 0) { $r = ($i-1) % 26; $s = chr(65+$r).$s; $i = intdiv($i-1, 26); }
+  return $s;
+}
+function textoNodosXLSX($nodo){
+  $txt = '';
+  foreach ($nodo->xpath('.//*[local-name()="t"]') ?: [] as $t) $txt .= (string)$t;
+  return $txt;
+}
+// Lee la primera hoja de un .xlsx y devuelve filas de textos, igual que leerCSV.
+function leerXLSX($file){
+  if (!xlsxDisponible()) return null;
+  $zip = new ZipArchive();
+  if ($zip->open($file) !== true) return null;
+  $compartidas = [];
+  $ss = $zip->getFromName('xl/sharedStrings.xml');
+  if ($ss !== false) {
+    $xml = @simplexml_load_string($ss);
+    if ($xml) foreach ($xml->xpath('//*[local-name()="si"]') ?: [] as $si) $compartidas[] = textoNodosXLSX($si);
+  }
+  // Primera hoja segun workbook.xml + relaciones; si no, sheet1 o la primera hoja del paquete.
+  $hoja = null;
+  $wb = $zip->getFromName('xl/workbook.xml');
+  $rels = $zip->getFromName('xl/_rels/workbook.xml.rels');
+  if ($wb !== false && $rels !== false) {
+    $xwb = @simplexml_load_string($wb); $xrel = @simplexml_load_string($rels);
+    if ($xwb && $xrel) {
+      $hojas = $xwb->xpath('//*[local-name()="sheet"]') ?: [];
+      if ($hojas) {
+        $rid = '';
+        foreach ($hojas[0]->attributes('r', true) as $k=>$v) if ($k === 'id') $rid = (string)$v;
+        foreach ($xrel->xpath('//*[local-name()="Relationship"]') ?: [] as $rel) {
+          if ((string)$rel['Id'] === $rid) {
+            $destino = (string)$rel['Target'];
+            $hoja = strpos($destino,'/') === 0 ? ltrim($destino,'/') : 'xl/'.ltrim($destino,'/');
+            break;
+          }
+        }
+      }
+    }
+  }
+  if (!$hoja || $zip->locateName($hoja) === false) {
+    $hoja = $zip->locateName('xl/worksheets/sheet1.xml') !== false ? 'xl/worksheets/sheet1.xml' : null;
+    if (!$hoja) for ($i=0; $i<$zip->numFiles; $i++) {
+      $nombre = $zip->getNameIndex($i);
+      if (preg_match('#^xl/worksheets/[^/]+\.xml$#', $nombre)) { $hoja = $nombre; break; }
+    }
+  }
+  if (!$hoja) { $zip->close(); return null; }
+  $contenido = $zip->getFromName($hoja);
+  $zip->close();
+  if ($contenido === false) return null;
+  $xml = @simplexml_load_string($contenido);
+  if (!$xml) return null;
+  $filas = [];
+  foreach ($xml->xpath('//*[local-name()="row"]') ?: [] as $row) {
+    $fila = [];
+    foreach ($row->xpath('./*[local-name()="c"]') ?: [] as $c) {
+      $idx = colIndiceXLSX((string)$c['r']);
+      $tipo = (string)$c['t'];
+      if ($tipo === 'inlineStr') $valor = textoNodosXLSX($c);
+      else {
+        $v = $c->xpath('./*[local-name()="v"]') ?: [];
+        $valor = $v ? (string)$v[0] : '';
+        if ($tipo === 's') $valor = $compartidas[(int)$valor] ?? '';
+        elseif ($tipo === 'b') $valor = $valor === '1' ? 'TRUE' : 'FALSE';
+        elseif (preg_match('/^(-?\d+)(?:\.0+)?$/', $valor, $m) || preg_match('/^(\d{5})\.\d+$/', $valor, $m)) $valor = $m[1];
+      }
+      $fila[$idx] = trim($valor);
+    }
+    if ($fila) { ksort($fila); $filas[] = array_map(fn($v)=>(string)$v, array_replace(array_fill(0, max(array_keys($fila))+1, ''), $fila)); }
+    else $filas[] = [];
+  }
+  return $filas;
+}
+function importarArchivo($file, $nombre = ''){
+  $ext = strtolower(pathinfo((string)$nombre, PATHINFO_EXTENSION));
+  $magic = (string)@file_get_contents($file, false, null, 0, 2);
+  if ($ext === 'xlsx' || $magic === 'PK') {
+    if (!xlsxDisponible())
+      return 'Este servidor no tiene ZipArchive/SimpleXML para leer Excel (.xlsx). Guarda el archivo como CSV y vuelve a importarlo; el CSV sigue funcionando.';
+    $filas = leerXLSX($file);
+    if ($filas === null || !$filas)
+      return 'No se pudo leer el Excel (.xlsx). Verifica que sea un .xlsx valido o guardalo como CSV e intentalo de nuevo.';
+    return importarFilas($filas);
+  }
+  return importarCSV($file);
+}
+// Genera un .xlsx con el estilo del Excel de antes: titulo combinado, encabezados
+// negros, clasificacion/feedback con el color del cuadrante. Hoja "NineBox".
+function generarXLSX($filas){
+  if (!xlsxDisponible()) return null;
+  $cols = 0; foreach ($filas as $f) $cols = max($cols, count($f));
+  $ultima = colLetraXLSX(max(0,$cols-1));
+  $totalFilas = count($filas) + 1; // + fila de titulo
+  $anchos = [20,26,12,26,16,16,24,14,22,44,16,14,14,24,26,34,16,16,34,16,16,34,16,16,34,16,20,18,16];
+  $colorEstilo = ['#FFC000'=>4,'#6699CC'=>5,'#55B03E'=>6,'#FF9300'=>7,'#F0462E'=>8];
+  $cuadColor = [];
+  foreach (cuadrantes() as $nom=>$x) $cuadColor[$nom] = $colorEstilo[strtoupper($x['color'])] ?? 3;
+  $sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    .'<dimension ref="A1:'.$ultima.$totalFilas.'"/>'
+    .'<sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+    .'<sheetFormatPr defaultRowHeight="15"/><cols>';
+  for ($i=0; $i<$cols; $i++) $sheet .= '<col min="'.($i+1).'" max="'.($i+1).'" width="'.($anchos[$i] ?? 20).'" customWidth="1"/>';
+  $sheet .= '</cols><sheetData>';
+  $sheet .= '<row r="1" ht="26" customHeight="1"><c r="A1" t="inlineStr" s="2"><is><t xml:space="preserve">Galeno Nine Box · Consolidado</t></is></c></row>';
+  foreach ($filas as $r=>$fila) {
+    $fila = array_values($fila);
+    $numFila = $r + 2;
+    $alto = 30;
+    if ($r > 0) $alto = max(30, min(78, (int)ceil(mb_strlen((string)($fila[9] ?? '')) / 40) * 15));
+    $sheet .= '<row r="'.$numFila.'" ht="'.$alto.'" customHeight="1">';
+    for ($c=0; $c<$cols; $c++) {
+      $valor = $fila[$c] ?? '';
+      if ($r === 0) $estilo = 1;
+      elseif ($c === 8 || $c === 9) $estilo = $cuadColor[$fila[8] ?? ''] ?? 3;
+      elseif (in_array($c, [15,18,21,24], true)) $estilo = 9;
+      else $estilo = 3;
+      $sheet .= '<c r="'.colLetraXLSX($c).$numFila.'" t="inlineStr" s="'.$estilo.'"><is><t xml:space="preserve">'.h($valor ?? '').'</t></is></c>';
+    }
+    $sheet .= '</row>';
+  }
+  $sheet .= '</sheetData><autoFilter ref="A2:'.$ultima.$totalFilas.'"/>'
+    .'<mergeCells count="1"><mergeCell ref="A1:'.$ultima.'1"/></mergeCells></worksheet>';
+  $borde = '<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom></border>';
+  $relleno = fn($rgb)=>'<fill><patternFill patternType="solid"><fgColor rgb="'.$rgb.'"/><bgColor rgb="'.$rgb.'"/></patternFill></fill>';
+  $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    .'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+    .'<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font>'
+    .'<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'
+    .'<font><b/><sz val="16"/><name val="Calibri"/></font></fonts>'
+    .'<fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+    .$relleno('FF000000').$relleno('FFFFC000').$relleno('FF6699CC').$relleno('FF55B03E').$relleno('FFFF9300').$relleno('FFF0462E')
+    .'</fills>'
+    .'<borders count="2"><border/>'.$borde.'</borders>'
+    .'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+    .'<cellXfs count="10">'
+    .'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+    .'<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+    .'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+    .'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>';
+  for ($f=3; $f<=7; $f++)
+    $styles .= '<xf numFmtId="0" fontId="1" fillId="'.$f.'" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>';
+  $styles .= '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+    .'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  $partes = [
+    '[Content_Types].xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      .'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+      .'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+      .'<Default Extension="xml" ContentType="application/xml"/>'
+      .'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+      .'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+      .'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+    '_rels/.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      .'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+      .'<sheets><sheet name="NineBox" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels' => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+      .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+      .'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml' => $styles,
+    'xl/worksheets/sheet1.xml' => $sheet,
+  ];
+  $tmp = tempnam(sys_get_temp_dir(), 'ninebox');
+  if ($tmp === false) return null;
+  $zip = new ZipArchive();
+  if ($zip->open($tmp, ZipArchive::OVERWRITE) !== true) { @unlink($tmp); return null; }
+  foreach ($partes as $nombre=>$contenido) $zip->addFromString($nombre, $contenido);
+  $zip->close();
+  $binario = file_get_contents($tmp);
+  @unlink($tmp);
+  return $binario === false ? null : $binario;
 }
 function cuadrantes(){
   return [
@@ -368,30 +556,48 @@ if ($accion === 'recordar' && $user && $user['rol']==='rh') {
   if (!empty($_POST['sup'])) notify($_POST['sup'],'Recordatorio RH','RH te recuerda completar la evaluacion de '.($_POST['quien']??''));
   header('Location: ?p=rh'); exit;
 }
-if ($accion === 'importar_csv' && $user && $user['rol']==='rh') {
-  $file = $_FILES['csv']['tmp_name']??'';
+if (($accion === 'importar_csv' || $accion === 'importar') && $user && $user['rol']==='rh') {
+  $up = $_FILES['archivo'] ?? ($_FILES['csv'] ?? []);
+  $file = $up['tmp_name'] ?? '';
   $res = 'No se pudo leer el archivo.';
-  if ($file && is_readable($file)) $res = importarCSV($file);
+  if ($file && is_readable($file)) $res = importarArchivo($file, $up['name'] ?? '');
   notify('9001','Importacion',$res);
   header('Location: ?p=rh'); exit;
 }
-if ($p==='exportar' && $user && $user['rol']==='rh') {
-  header('Content-Type: text/csv; charset=utf-8');
-  header('Content-Disposition: attachment; filename=ninebox.csv');
-  $out=fopen('php://output','w'); fprintf($out, chr(0xEF).chr(0xBB).chr(0xBF));
-  $head = ['Colaborador','ID','ID HUMAN','Puesto','Jefe directo','Fecha de Ingreso','Antigüedad','Desempeño','Potencial','Cuadrante','Promotability sugerido','Readiness orientativo','Feedback'];
+// Filas de exportacion (encabezado + evaluaciones) con todos los campos nuevos; sirve para la exportacion a Excel.
+function datosExportacion(){
+  // Orden y etiquetas del Excel de antes (ninebox_galeno.xlsx) + campos nuevos.
+  $head = ['Líder','Nombre del empleado','No.','Puesto','Sede','Área','Desempeño','Potencial','Clasificación Nine Box','Feedback',
+    'Fecha de Ingreso','Antigüedad','ID HUMAN','Promotability sugerido','Readiness orientativo'];
   foreach (PLANES as $t) array_push($head, $t, "$t - fecha inicio", "$t - fecha término");
-  array_push($head,'Comentario','Sede','Area','Evaluador','Calificación registrada','Fecha evaluación','Nota de voz');
-  fputcsv($out,$head,',','"','');
+  array_push($head,'Comentario','Evaluador','Calificación registrada','Fecha evaluación','Nota de voz');
+  $etqDes = [3=>'Más de lo esperado',2=>'Moderado',1=>'Debajo de las expectativas'];
+  $etqPot = [3=>'Alto',2=>'Promedio',1=>'Bajo'];
+  $filas = [$head];
   foreach (rows("SELECT ev.*,em.nombre,em.puesto,em.id_human,em.jefe_directo,em.fecha_ingreso,em.antiguedad_ref,em.sede,em.area,j.nombre AS jefe_nombre FROM evaluaciones ev JOIN empleados em ON em.num=ev.colaborador_id LEFT JOIN empleados j ON j.num=em.jefe_id ORDER BY em.nombre") as $d) {
     $auto = autoCampos($d);
-    $fila = [$d['nombre'],$d['colaborador_id'],$d['id_human'],$d['puesto'],$d['jefe_directo'] ?: $d['jefe_nombre'],fechaMX($d['fecha_ingreso']),antiguedad($d),
-      NIVELES[desempenoDe($d)] ?? '',NIVELES[(int)$d['potencial']] ?? '',$d['cuadrante'],$auto['promotability'],$auto['readiness'],$auto['feedback']];
+    $fila = [$d['jefe_directo'] ?: ($d['jefe_nombre'] ?: ''),$d['nombre'],$d['colaborador_id'],$d['puesto'],$d['sede'],$d['area'],
+      $etqDes[desempenoDe($d)] ?? '',$etqPot[(int)$d['potencial']] ?? '',$d['cuadrante'],$auto['feedback'],
+      fechaMX($d['fecha_ingreso']),antiguedad($d),$d['id_human'],$auto['promotability'],$auto['readiness']];
     foreach (PLANES as $i=>$t) array_push($fila, $d["plan{$i}_texto"], fechaMX($d["plan{$i}_inicio"]), fechaMX($d["plan{$i}_fin"]));
-    array_push($fila,$d['comentario'],$d['sede'],$d['area'],$d['evaluador_id'],$d['calif_anual'],$d['fecha'],$d['audio']);
-    fputcsv($out,$fila,',','"','');
+    array_push($fila,$d['comentario'],$d['evaluador_id'],$d['calif_anual'],$d['fecha'],$d['audio']);
+    $filas[] = $fila;
   }
-  fclose($out); exit;
+  return $filas;
+}
+if (($p==='exportar_excel' || $p==='exportar_xlsx') && $user && $user['rol']==='rh') {
+  $binario = generarXLSX(datosExportacion());
+  if ($binario === null) {
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<p>Este servidor no tiene ZipArchive/SimpleXML para generar Excel (.xlsx). '
+      .'Pide al administrador del servidor activar ZipArchive/SimpleXML para poder exportar en Excel. '
+      .'<a href="?p=rh">Volver al panel RH</a></p>';
+    exit;
+  }
+  header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  header('Content-Disposition: attachment; filename=ninebox_galeno.xlsx');
+  header('Content-Length: '.strlen($binario));
+  echo $binario; exit;
 }
 try { db(); } catch (Throwable $e) { $ERR = 'No se pudo iniciar BD: '.$e->getMessage(); }
 ?>
@@ -521,7 +727,7 @@ details p{margin-top:6px}
       </div>
     </div>
   </div>
-  <p class="footer-note">Galeno &nbsp;-&nbsp; Nine Box &nbsp;-&nbsp; Mark 2</p>
+  <p class="footer-note">Galeno &nbsp;-&nbsp; Nine Box &nbsp;-&nbsp; Mark 3</p>
 
 <?php elseif ($user['rol']==='supervisor' && $p==='evaluar'):
   $e = row("SELECT * FROM empleados WHERE num=? AND jefe_id=?", [$_GET['id']??'', $user['num']]);
@@ -539,7 +745,7 @@ details p{margin-top:6px}
     $savedJs = json_encode(['cuadrante'=>$ev['cuadrante'] ?? '', 'feedback'=>$ev['feedback'] ?? '']);
 ?>
   <div class="topbar">
-    <div><img class="brand-logo" src="https://ninebox.galeno.info/img/Galeno-NineBox.svg" alt="Galeno Nine Box" onerror="this.outerHTML='<div class=&quot;logo&quot;>Galeno Nine Box · Mark 2</div>'" /><h1>Evaluar colaborador</h1></div>
+    <div><img class="brand-logo" src="https://ninebox.galeno.info/img/Galeno-NineBox.svg" alt="Galeno Nine Box" onerror="this.outerHTML='<div class=&quot;logo&quot;>Galeno Nine Box · Mark 3</div>'" /><h1>Evaluar colaborador</h1></div>
     <a class="pill light" href="?p=equipo">← Volver</a>
   </div>
   <div class="card">
@@ -696,9 +902,9 @@ document.getElementById('formEval').addEventListener('submit',function(e){
   $orden = ['Talento','Fuerte Potencial','Buen Desempeño','Comprometido','Mantenedor','Eficiente','Enigma','Cuestionable','Riesgo'];
 ?>
   <div class="topbar">
-    <div><img class="brand-logo" src="https://ninebox.galeno.info/img/Galeno-NineBox.svg" alt="Galeno Nine Box" onerror="this.outerHTML='<div class=&quot;logo&quot;>Galeno Nine Box · Mark 2</div>'" /><h1>Panel Recursos Humanos</h1></div>
+    <div><img class="brand-logo" src="https://ninebox.galeno.info/img/Galeno-NineBox.svg" alt="Galeno Nine Box" onerror="this.outerHTML='<div class=&quot;logo&quot;>Galeno Nine Box · Mark 3</div>'" /><h1>Panel Recursos Humanos</h1></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="pill light" href="?p=exportar">Exportar CSV</a>
+      <a class="pill light" href="?p=exportar_excel">Exportar Excel</a>
       <form method="post" style="display:inline" onsubmit="return confirm('Esto borra evaluaciones, notificaciones y personal de prueba. ¿Continuar?')">
         <input type="hidden" name="accion" value="reiniciar" />
         <button type="submit" class="pill" style="border:none;cursor:pointer;background:#C03028">Reiniciar datos de prueba</button>
@@ -747,11 +953,11 @@ document.getElementById('formEval').addEventListener('submit',function(e){
     </div>
     <div class="card">
       <h2>Importar personal</h2>
-      <p class="muted" style="margin-bottom:8px">Excel del cliente guardado como CSV (con sus encabezados), o CSV simple: numero;nombre;puesto;sede;area;jefe</p>
+      <p class="muted" style="margin-bottom:8px">Excel (.xlsx) del cliente con sus encabezados, el mismo archivo en CSV, o CSV simple: numero;nombre;puesto;sede;area;jefe</p>
       <form method="post" enctype="multipart/form-data">
-        <input type="hidden" name="accion" value="importar_csv" />
-        <input type="file" name="csv" accept=".csv" required />
-        <button class="btn">Importar CSV</button>
+        <input type="hidden" name="accion" value="importar" />
+        <input type="file" name="archivo" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" required />
+        <button class="btn">Importar Excel/CSV</button>
       </form>
       <h2 style="margin-top:16px">Notificaciones</h2>
       <?php foreach ($nots as $n): ?>
@@ -818,7 +1024,7 @@ document.getElementById('formEval').addEventListener('submit',function(e){
   $counts=[]; foreach($cuadRows as $c) $counts[$c['cuadrante']]=(int)$c['n'];
 ?>
   <div class="topbar">
-    <div><img class="brand-logo" src="https://ninebox.galeno.info/img/Galeno-NineBox.svg" alt="Galeno Nine Box" onerror="this.outerHTML='<div class=&quot;logo&quot;>Galeno Nine Box · Mark 2</div>'" /><h1>Panel del evaluador</h1><p class="sub"><?= h($user['nombre']) ?></p></div>
+    <div><img class="brand-logo" src="https://ninebox.galeno.info/img/Galeno-NineBox.svg" alt="Galeno Nine Box" onerror="this.outerHTML='<div class=&quot;logo&quot;>Galeno Nine Box · Mark 3</div>'" /><h1>Panel del evaluador</h1><p class="sub"><?= h($user['nombre']) ?></p></div>
     <a class="pill" href="?accion=logout">Salir</a>
   </div>
   <div class="stats">

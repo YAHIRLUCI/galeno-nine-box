@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Galeno Nine Box Mark 3</title>
+<style>
+:root{--bg:#0b1220;--bg2:#0e1626;--card:#151d2b;--card2:#1a2436;--line:#2a3648;--txt:#f2f5f9;--muted:#9aa7ba;--input:#2b3850;--orange:#f26a1b;--orange2:#d63c14}
+html[data-theme="light"]{--bg:#eef1f6;--bg2:#e6ebf2;--card:#ffffff;--card2:#f4f6fa;--line:#d8dee8;--txt:#16202e;--muted:#5d6b7d;--input:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;padding:26px 22px;color:var(--txt);
+background-color:var(--bg);
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90'%3E%3Cg fill='none' stroke='%231c2a42' stroke-width='1.4'%3E%3Ccircle cx='30' cy='30' r='16'/%3E%3Ccircle cx='30' cy='30' r='7'/%3E%3Cpath d='M14 30h9M37 30h9M30 14v9M30 37v9'/%3E%3Ccircle cx='90' cy='70' r='16'/%3E%3Ccircle cx='90' cy='70' r='7'/%3E%3Cpath d='M74 70h9M97 70h9M90 54v9M90 77v9'/%3E%3C/g%3E%3C/svg%3E")}
+html[data-theme="light"] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90'%3E%3Cg fill='none' stroke='%23d3dbe6' stroke-width='1.4'%3E%3Ccircle cx='30' cy='30' r='16'/%3E%3Ccircle cx='30' cy='30' r='7'/%3E%3Ccircle cx='90' cy='70' r='16'/%3E%3Ccircle cx='90' cy='70' r='7'/%3E%3C/g%3E%3C/svg%3E")}
+.wrap{max-width:1180px;margin:0 auto;position:relative}
+.theme-toggle{position:absolute;top:0;right:0;background:none;border:none;color:var(--txt);font-size:20px;cursor:pointer;padding:6px 10px;z-index:5}
+.logo{font-size:11px;letter-spacing:2.5px;color:var(--orange);font-weight:800;text-transform:uppercase}
+.brand-logo{height:64px;background:#fff;border-radius:12px;padding:8px 16px;display:inline-block}
+h1{font-size:34px;margin:4px 0;color:var(--txt);font-weight:800}
+h2{font-size:22px;margin-bottom:12px;color:var(--txt)}
+.sub{color:#c8a37e;font-size:14px}
+.card{background:var(--card);border-radius:14px;padding:22px;margin-bottom:16px;border:1px solid var(--line)}
+label{display:block;font-size:13px;font-weight:600;color:var(--txt);margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:14px;margin-bottom:12px;background:var(--input);color:var(--txt);font-family:inherit}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);outline:none;box-shadow:0 0 0 3px rgba(242,106,27,.25)}
+.btn{padding:12px 20px;border:none;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;
+background:linear-gradient(90deg,#f57c1f,#e63e12);color:#fff;text-decoration:none;display:inline-block}
+.btn.gray{background:#5b6a7d;color:#fff}
+.btn.danger{background:linear-gradient(90deg,#e05040,#c03028)}
+.err{color:#ff7a6b;font-size:13px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--txt)}
+th{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;color:#fff}
+.t-eval{background:#3A9B5C}.t-pend{background:#D94040}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.stat{flex:1;min-width:150px;background:#10151d;border:1px solid var(--line);border-radius:12px;padding:18px}
+html[data-theme="light"] .stat{background:#fff}
+.stat .n{font-size:28px;font-weight:800}
+.stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;margin-top:4px;letter-spacing:1px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap;gap:8px;padding-right:52px}
+.pill{background:#fff;color:#16202e;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;text-decoration:none;border:none;cursor:pointer;font-family:inherit}
+.pill.light{background:#fff;color:#16202e}
+.linklike{color:#f58a3c;font-weight:700;text-decoration:none;font-size:13px;background:none;border:none;cursor:pointer;padding:0;font-family:inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}body{padding:14px}.card{padding:16px}.bar-name{width:105px!important}h1{font-size:26px}}
+.login-shell{max-width:920px;margin:4vh auto 0;display:grid;grid-template-columns:1fr 1.25fr;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+@media(max-width:760px){.login-shell{grid-template-columns:1fr}}
+.login-left{background:linear-gradient(165deg,#f57c1f 0%,#ee4d12 55%,#d92b0e 100%);padding:38px 34px;color:#fff;display:flex;flex-direction:column;min-height:560px;position:relative;overflow:hidden}
+.login-left .brand-logo{align-self:flex-start;height:78px}
+.login-badge{align-self:flex-start;margin-top:64px;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:5px 14px;font-size:13px}
+.login-left h2{font-size:38px;line-height:1.12;margin:18px 0 14px;color:#fff}
+.login-left p{font-size:15px;line-height:1.5;max-width:300px}
+.login-metrix{margin-top:auto;padding-top:40px;display:flex;align-items:center;gap:10px;font-size:17px}
+.login-metrix img{height:30px}
+.login-right{background:var(--card);padding:48px 44px;position:relative}
+.login-right .welcome{color:#5b9bd5;font-size:13px;font-weight:700;margin-bottom:10px}
+.login-right h1{font-size:32px}
+.login-right h1 span{color:var(--muted);font-weight:400}
+.login-right .sub{color:var(--muted);margin-bottom:34px}
+.login-nums{display:flex;gap:14px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.login-num{background:#fff;border:none;border-radius:12px;padding:14px 16px;cursor:pointer;color:#16202e;min-width:180px;flex:1;text-align:center;font-family:inherit;font-size:14px}
+.login-num strong{display:block;font-size:19px;color:#e63e12;margin-bottom:2px}
+.footer-note{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+.voice-box{border:2px dashed var(--line);border-radius:12px;padding:18px;background:#0d1117;text-align:center;margin-bottom:12px}
+html[data-theme="light"] .voice-box{background:var(--card2)}
+.notif{border-left:4px solid #b8860b;background:#2a2410;border-radius:8px;padding:12px;margin-bottom:8px;font-size:13px;color:#f0d9a0}
+html[data-theme="light"] .notif{background:#fff6dd;color:#6b5510}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f57c1f,#e63e12);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0}
+.profile{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.muted{color:var(--muted);font-size:13px}
+.nb-grid{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.nb-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.nb-cell{border-radius:10px;padding:16px 8px;text-align:center;color:#fff;min-height:78px;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:transform .15s,box-shadow .15s}
+.nb-cell.nb-sel{transform:scale(1.03);box-shadow:0 0 0 3px #fff;z-index:1}
+.nb-label{font-size:12px;font-weight:600;margin-bottom:2px}
+.nb-num{font-size:26px;font-weight:800;line-height:1}
+.audio-panel{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.audio-head{display:flex;gap:12px;align-items:center}
+.bar-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:12px}
+.bar-name{width:150px;text-align:right;font-weight:600;color:var(--muted);font-size:12px}
+.bar-track{flex:1;background:var(--line);border-radius:6px;overflow:hidden;height:18px}
+.bar-fill{height:18px;border-radius:6px;transition:width .4s}
+.auto{background:#39445a;color:#c3ccd9;cursor:default}
+html[data-theme="light"] .auto{background:#e8ecf2;color:#5d6b7d}
+input.auto:focus,textarea.auto:focus{border-color:var(--line);box-shadow:none}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+@media(max-width:720px){.grid3{grid-template-columns:1fr}}
+.plan{border:1px solid var(--line);border-radius:12px;padding:12px 12px 0;margin-bottom:12px}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#f57c1f;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+details p{margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap"><button class="theme-toggle" id="themeToggle" type="button" title="Cambiar tema" aria-label="Cambiar tema">☾</button><div id="app"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+'use strict';
+const DB_KEY='galenoNineBoxMark2.db.v1';
+const SESSION_KEY='galenoNineBoxMark2.session.v1';
+const NIVELES={3:'Alto',2:'Medio',1:'Bajo'};
+const PLANES={1:'Plan 0-90 días',2:'Plan 91-180 días',3:'Evaluación de resultados'};
+const PROMO={
+ 'Buen Desempeño':['Promovible','Listo ahora / 1–2 años'],
+ 'Comprometido':['Valioso en su posición','No aplica / Por evaluar'],
+ 'Eficiente':['Valioso en su posición','No aplica / Por evaluar'],
+ 'Enigma':['Continuar desarrollando','3+ años / Por evaluar'],
+ 'Fuerte Potencial':['Continuar desarrollando / Alto potencial','1–2 años'],
+ 'Mantenedor':['Continuar desarrollando','1–2 años / 3+ años'],
+ 'Riesgo':['Desajuste con la posición','No aplica / Por evaluar'],
+ 'Talento':['Alto potencial','Listo ahora / 1–2 años'],
+ 'Cuestionable':['Continuar desarrollando / Desajuste con la posición','Por evaluar']
+};
+const CUADRANTES={
+ 'Enigma':{color:'#FFC000',desc:'Alto potencial no canalizado: requiere foco y acompanamiento.'},
+ 'Fuerte Potencial':{color:'#6699CC',desc:'Futuro lider: proyectar hacia retos mayores.'},
+ 'Talento':{color:'#55B03E',desc:'Referente clave: retener y preparar para sucesion.'},
+ 'Cuestionable':{color:'#FF9300',desc:'Desempeno inconsistente: clarificar expectativas.'},
+ 'Mantenedor':{color:'#FFC000',desc:'Aporte estable: mantener motivado en su rol.'},
+ 'Buen Desempeño':{color:'#6699CC',desc:'Excelente entrega operativa: expandir alcance.'},
+ 'Riesgo':{color:'#F0462E',desc:'Bajo aporte: plan de mejora urgente o reubicacion.'},
+ 'Eficiente':{color:'#FF9300',desc:'Cumplimiento estandar: capacitacion tecnica continua.'},
+ 'Comprometido':{color:'#FFC000',desc:'Especialista en su funcion: tutor clave.'}
+};
+const GRID={3:{1:'Enigma',2:'Fuerte Potencial',3:'Talento'},2:{1:'Cuestionable',2:'Mantenedor',3:'Buen Desempeño'},1:{1:'Riesgo',2:'Eficiente',3:'Comprometido'}};
+const MATRIX_ORDER=[['Enigma','Fuerte Potencial','Talento'],['Cuestionable','Mantenedor','Buen Desempeño'],['Riesgo','Eficiente','Comprometido']];
+const ORDEN_RH=['Talento','Fuerte Potencial','Buen Desempeño','Comprometido','Mantenedor','Eficiente','Enigma','Cuestionable','Riesgo'];
+const ANUAL_MAP={SUPERA:3,ALCANZA:2,PROGRESO:2,BAJO:1};
+
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function norm(s){return String(s||'').toLowerCase().trim().replace(/[áéíóúüñ]/g,c=>({'á':'a','é':'e','í':'i','ó':'o','ú':'u','ü':'u','ñ':'n'}[c])).replace(/[^a-z0-9]/g,'');}
+function cuadranteDe(d,p){return (GRID[p]||{})[d]||'';}
+function autoCampos(ev){const c=(ev&&ev.cuadrante)||'';const t=PROMO[c]||['',''];return{promotability:t[0],readiness:t[1],feedback:(ev&&ev.feedback)||((CUADRANTES[c]||{}).desc||'')};}
+function desempenoDe(ev){return Number(ev&&ev.desempeno)||ANUAL_MAP[(ev&&ev.calif_anual)||'']||0;}
+function fechaISO(s){
+ s=String(s||'').trim().toLowerCase(); if(!s)return'';
+ if(/^\d{5}$/.test(s)){const d=new Date((Number(s)-25569)*86400000);return d.toISOString().slice(0,10);}
+ const mes={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,oct:10,nov:11,dic:12,jan:1,apr:4,aug:8,dec:12};
+ let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/),y,mm,d;
+ if(m){y=+m[1];mm=+m[2];d=+m[3];}
+ else{m=s.match(/^(\d{1,2})[/\-. ]+(\d{1,2}|[a-z]{3,})\.?[/\-. ]+(\d{4}|\d{2})\b/);if(!m)return'';d=+m[1];mm=/^\d+$/.test(m[2])?+m[2]:(mes[m[2].slice(0,3)]||0);y=+m[3];if(y<100)y+=y>50?1900:2000;}
+ const dt=new Date(Date.UTC(y,mm-1,d));
+ return(dt.getUTCFullYear()===y&&dt.getUTCMonth()===mm-1&&dt.getUTCDate()===d)?y+'-'+String(mm).padStart(2,'0')+'-'+String(d).padStart(2,'0'):'';
+}
+function fechaMX(iso){const p=String(iso||'').split('-');return p.length===3?p.reverse().join('/'):String(iso||'');}
+function antiguedad(e){
+ const f=(e&&e.fecha_ingreso)||''; if(!f)return String((e&&e.antiguedad_ref)||'');
+ const p=f.split('-').map(Number); if(p.length!==3)return String((e&&e.antiguedad_ref)||'');
+ const hoy=new Date(); let a=hoy.getFullYear()-p[0];
+ if(hoy.getMonth()+1<p[1]||(hoy.getMonth()+1===p[1]&&hoy.getDate()<p[2]))a--;
+ return a<0?'':a+(a===1?' año':' años');
+}
+function nivelNum(v){const n=norm(v);if(/^[123]$/.test(n))return Number(n);if(n.startsWith('alto')||n==='supera'||n==='masdeloesperado')return 3;if(n.startsWith('medio')||n==='alcanza'||n==='progreso'||n==='moderado'||n==='promedio')return 2;if(n.startsWith('bajo')||n.startsWith('debajodelas'))return 1;return 0;}
+function ahora(){const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function adjustColor(hex){hex=hex.replace('#','');const r=Math.max(0,parseInt(hex.slice(0,2),16)-30),g=Math.max(0,parseInt(hex.slice(2,4),16)-20),b=Math.max(0,parseInt(hex.slice(4,6),16)-10);return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}
+let toastTimer=null;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3400);}
+
+function seedDB(){
+ const emp=(num,nombre,puesto,sede,area,jefe_id,rol,fecha)=>({num,nombre,puesto,sede,area,jefe_id,rol,pass:'galeno',activo:1,id_human:'',jefe_directo:jefe_id?'Roberto Mendez':'',fecha_ingreso:fecha||'',antiguedad_ref:''});
+ const empleados=[
+  emp('4820','Roberto Mendez','Gerente de distrito','CDMX','Ventas',null,'supervisor',''),
+  emp('9001','Analista RH','Recursos Humanos','Corporativo','RH',null,'rh',''),
+  emp('1001','Ana Ejemplo (prueba)','Representante médico (prueba)','CDMX','Ventas','4820','','2020-03-15'),
+  emp('1002','Bruno Ejemplo (prueba)','Representante médico (prueba)','CDMX','Ventas','4820','','2022-07-01'),
+  emp('1003','Carla Ejemplo (prueba)','Representante médico (prueba)','Edomex','Ventas','4820','','2018-11-20'),
+  emp('1004','Diego Ejemplo (prueba)','Representante médico (prueba)','CDMX','Ventas','4820','','2024-01-10'),
+  emp('1005','Elena Ejemplo (prueba)','Representante médico (prueba)','Edomex','Ventas','4820','','2021-05-03'),
+  emp('1006','Fernando Ejemplo (prueba)','Representante médico (prueba)','CDMX','Ventas','4820','','2019-09-16')
+ ];
+ const mkEv=(id,col,d,p,comentario)=>{const c=cuadranteDe(d,p),a=autoCampos({cuadrante:c});return{id,colaborador_id:col,evaluador_id:'4820',ciclo_id:1,calif_anual:NIVELES[d].toUpperCase(),desempeno:d,potencial:p,cuadrante:c,promotability:a.promotability,readiness:a.readiness,feedback:a.feedback,comentario:comentario||'',audio:'',fecha:ahora(),plan1_texto:'',plan1_inicio:'',plan1_fin:'',plan2_texto:'',plan2_inicio:'',plan2_fin:'',plan3_texto:'',plan3_inicio:'',plan3_fin:''};};
+ return{empleados,evaluaciones:[mkEv(1,'1001',3,3,'Evaluación de prueba.'),mkEv(2,'1002',2,2,''),mkEv(3,'1003',3,2,'')],notificaciones:[],nextEvalId:4,nextNotifId:1};
+}
+let db;
+function saveDB(){try{localStorage.setItem(DB_KEY,JSON.stringify(db));return true;}catch(e){toast('No se pudo guardar en este navegador (espacio lleno). Exporta a Excel.');return false;}}
+function loadDB(){
+ try{const raw=localStorage.getItem(DB_KEY);if(raw){db=JSON.parse(raw);if(db&&Array.isArray(db.empleados)&&Array.isArray(db.evaluaciones))return;}}catch(e){}
+ db=seedDB();saveDB();
+}
+function session(){try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch(e){return null;}}
+function setSession(u){if(u)localStorage.setItem(SESSION_KEY,JSON.stringify(u));else localStorage.removeItem(SESSION_KEY);}
+function user(){const s=session();if(!s)return null;const e=db.empleados.find(x=>x.num===s.num&&x.activo&&x.rol);return e?{num:e.num,nombre:e.nombre,rol:e.rol}:null;}
+function notify(para,titulo,mensaje){db.notificaciones.push({id:db.nextNotifId++,para,titulo,mensaje,leida:0,fecha:ahora()});}
+function evalDe(num){const list=db.evaluaciones.filter(e=>e.colaborador_id===num);return list.length?list[list.length-1]:null;}
+function empDe(num){return db.empleados.find(e=>e.num===num)||null;}
+function renderMatrix(counts,highlight){
+ let out='<div class="nb-grid">';
+ for(const row of MATRIX_ORDER){out+='<div class="nb-row">';
+  for(const name of row){const col=CUADRANTES[name].color;
+   out+='<div class="nb-cell'+(highlight===name?' nb-sel':'')+'" style="background:'+col+'"><span class="nb-label">'+h(name)+'</span><span class="nb-num">'+(counts[name]||0)+'</span></div>';}
+  out+='</div>';}
+ return out+'</div>';
+}
+function audioPanel(num){
+ const ev=evalDe(num),e=empDe(num);if(!ev||!ev.audio||!e)return'';
+ return '<div class="audio-panel" id="audioPanel"><div class="audio-head"><div class="avatar">'+h(e.nombre.slice(0,1))+'</div><div><strong>'+h(e.nombre)+'</strong><br><span class="muted">No. '+h(e.num)+' · '+h(e.puesto)+' · '+h(ev.cuadrante)+'</span></div></div><audio controls autoplay src="'+h(ev.audio)+'" style="width:100%;margin-top:10px"></audio>'+(ev.comentario?'<p class="muted" style="margin-top:8px">'+h(ev.comentario)+'</p>':'')+'</div>';
+}
+const LOGO_GALENO='https://ninebox.galeno.info/img/Galeno-NineBox.svg';
+const LOGO_METRIX='https://ninebox.galeno.info/img/MetrixNetworks-blanco.svg';
+function topbar(titulo,sub,extra){
+ return '<div class="topbar"><div><img class="brand-logo" src="'+LOGO_GALENO+'" alt="Galeno Nine Box" onerror="this.outerHTML=\'<div class=&quot;logo&quot;>Galeno Nine Box · Mark 3</div>\'" /><h1>'+h(titulo)+'</h1>'+(sub?'<p class="sub">'+h(sub)+'</p>':'')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+(extra||'')+'<button class="pill" id="btnSalir" type="button">Salir</button></div></div>';
+}
+function bindSalir(){const b=document.getElementById('btnSalir');if(b)b.onclick=()=>{setSession(null);renderLogin('');toast('Sesión cerrada.');};}
+
+function renderLogin(error){
+ document.getElementById('app').innerHTML=
+ '<div class="login-shell"><div class="login-left">'+
+ '<img class="brand-logo" src="'+LOGO_GALENO+'" alt="Galeno Nine Box" onerror="this.outerHTML=\'<div class=&quot;logo&quot; style=&quot;color:#fff&quot;>Galeno Nine Box</div>\'" />'+
+ '<span class="login-badge">Nine Box</span>'+
+ '<h2>Evaluación de<br>talento</h2>'+
+ '<p>Supervisor y Recursos Humanos · notas de voz · matriz Nine Box · Excel nativo</p>'+
+ '<div class="login-metrix"><img src="'+LOGO_METRIX+'" alt="Metrix Networks" onerror="this.remove()" /><span>Metrix Networks</span></div>'+
+ '</div><div class="login-right">'+
+ '<p class="welcome">Bienvenido/a a Galeno Nine Box</p>'+
+ '<h1>Acceso <span>/ Login</span></h1>'+
+ '<p class="sub">Ingresa tus datos para continuar.</p>'+
+ (error?'<p class="err">'+h(error)+'</p>':'')+
+ '<form id="formLogin"><label for="loginNum">Numero de empleado</label>'+
+ '<input id="loginNum" name="num" required autocomplete="username" placeholder="Escribe tu usuario 4820 o 9001" />'+
+ '<label for="loginPass">Contraseña</label>'+
+ '<input id="loginPass" name="pass" type="password" required autocomplete="current-password" placeholder="Escribe tu contraseña" />'+
+ '<button class="btn" style="width:100%;padding:15px" type="submit">Iniciar sesión</button></form>'+
+ '<div class="login-nums">'+
+ '<button type="button" class="login-num" data-num="4820"><strong>4820</strong>Supervisor</button>'+
+ '<button type="button" class="login-num" data-num="9001"><strong>9001</strong>Recursos Humanos</button>'+
+ '</div></div></div>'+
+ '<p class="footer-note">Galeno &nbsp;-&nbsp; Nine Box &nbsp;-&nbsp; Mark 3</p>';
+ document.querySelectorAll('.login-num').forEach(b=>b.onclick=()=>{
+  document.getElementById('loginNum').value=b.dataset.num;
+  document.getElementById('loginPass').value='galeno';
+  document.getElementById('loginPass').focus();
+ });
+ document.getElementById('formLogin').onsubmit=ev=>{
+  ev.preventDefault();
+  const num=document.getElementById('loginNum').value.trim();
+  const pass=document.getElementById('loginPass').value.trim();
+  const e=db.empleados.find(x=>x.num===num&&x.activo);
+  if(e&&e.rol&&(pass==='galeno'||pass===String(e.pass||''))){
+   setSession({num:e.num});
+   toast('Bienvenido, '+e.nombre+'.');
+   if(e.rol==='rh')renderRH();else renderEquipo();
+  }else renderLogin('Numero, contrasena o rol incorrectos.');
+ };
+}
+
+function renderEquipo(play){
+ const u=user();if(!u||u.rol!=='supervisor')return renderLogin('');
+ const equipo=db.empleados.filter(e=>e.jefe_id===u.num&&e.activo).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ const total=equipo.length;
+ const evals=equipo.filter(e=>evalDe(e.num)).length;
+ const prog=total?Math.round(evals/total*100):0;
+ const counts={};equipo.forEach(e=>{const ev=evalDe(e.num);if(ev)counts[ev.cuadrante]=(counts[ev.cuadrante]||0)+1;});
+ const nots=db.notificaciones.filter(n=>n.para===u.num).slice(-10).reverse();
+ let out=topbar('Panel del evaluador',u.nombre);
+ out+='<div class="stats">'+
+  '<div class="stat"><div class="n">'+total+'</div><div class="l">Equipo</div></div>'+
+  '<div class="stat"><div class="n" style="color:#3A9B5C">'+evals+'</div><div class="l">Evaluados</div></div>'+
+  '<div class="stat"><div class="n" style="color:#D94040">'+(total-evals)+'</div><div class="l">Pendientes</div></div>'+
+  '<div class="stat"><div class="n" style="color:#E07820">'+prog+'%</div><div class="l">Progreso</div></div></div>';
+ if(evals>0)out+='<div class="card"><h2>Matriz de tu equipo</h2>'+renderMatrix(counts)+'</div>';
+ if(nots.length)out+='<div class="card"><h2>Notificaciones</h2>'+nots.map(n=>'<div class="notif"><strong>'+h(n.titulo)+'</strong> — '+h(n.mensaje)+'<br><small class="muted">'+h(n.fecha)+'</small></div>').join('')+'</div>';
+ out+='<div class="card"><h2>Equipo a cargo</h2><div class="scroll"><table><tr><th>No.</th><th>Nombre</th><th>Puesto</th><th>Estado</th><th>Accion</th></tr>';
+ if(!equipo.length)out+='<tr><td colspan="5" class="muted">Sin colaboradores. RH importa CSV con jefe='+h(u.num)+'</td></tr>';
+ for(const e of equipo){const ev=evalDe(e.num);
+  out+='<tr><td>'+h(e.num)+'</td><td>'+h(e.nombre)+'</td><td>'+h(e.puesto)+'</td>'+
+  '<td><span class="tag '+(ev?'t-eval':'t-pend')+'">'+(ev?'EVALUADO':'PENDIENTE')+'</span></td>'+
+  '<td><button class="linklike" data-evaluar="'+h(e.num)+'">'+(ev?'Editar':'Iniciar')+' →</button>'+
+  (ev&&ev.audio?' · <button class="linklike" data-play="'+h(e.num)+'">Escuchar</button>':'')+'</td></tr>';}
+ out+='</table></div>'+(play?audioPanel(play):'')+'</div>';
+ out+='<div class="card"><h2>Cierre del ciclo</h2><p style="margin-bottom:10px">'+evals+' / '+total+' evaluados · '+prog+'%</p>'+
+ '<button class="btn" id="btnEnviarRH" '+(evals<total||!total?'style="opacity:.5"':'')+'>Enviar a Recursos Humanos</button></div>';
+ document.getElementById('app').innerHTML=out;
+ bindSalir();
+ document.querySelectorAll('[data-evaluar]').forEach(b=>b.onclick=()=>renderEvaluar(b.dataset.evaluar));
+ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{renderEquipo(b.dataset.play);const p=document.getElementById('audioPanel');if(p)p.scrollIntoView({behavior:'smooth'});});
+ document.getElementById('btnEnviarRH').onclick=()=>{
+  if(evals<total||!total){alert('Completa el 100% del equipo');return;}
+  notify('9001','Envio recibido',u.nombre+' envio '+evals+' evaluaciones.');
+  notify(u.num,'Envio confirmado','RH recibio tus '+evals+' evaluaciones.');
+  saveDB();renderEquipo();toast('Evaluaciones enviadas a Recursos Humanos.');
+ };
+ window.scrollTo(0,0);
+}
+
+function renderEvaluar(num){
+ const u=user();if(!u||u.rol!=='supervisor')return renderLogin('');
+ const e=db.empleados.find(x=>x.num===num&&x.jefe_id===u.num);
+ if(!e){document.getElementById('app').innerHTML='<div class="card"><p>Colaborador no valido. <button class="linklike" id="volver">Volver</button></p></div>';document.getElementById('volver').onclick=()=>renderEquipo();return;}
+ const ev=evalDe(e.num);
+ const jefeDir=e.jefe_directo||u.nombre;
+ const sel=(id,val)=>'<select id="'+id+'" required><option value="">— Selecciona —</option>'+[3,2,1].map(k=>'<option value="'+k+'"'+(val===k?' selected':'')+'>'+NIVELES[k]+'</option>').join('')+'</select>';
+ let out='<div class="topbar"><div><img class="brand-logo" src="'+LOGO_GALENO+'" alt="Galeno Nine Box" onerror="this.remove()" /><h1>Evaluar colaborador</h1></div><button class="pill light" id="btnVolver">← Volver</button></div>';
+ out+='<div class="card"><div class="profile"><div class="avatar">'+h(e.nombre.slice(0,1))+'</div><div><strong style="font-size:17px">'+h(e.nombre)+'</strong><br><span class="muted">'+h(e.puesto)+' · No. '+h(e.num)+(e.sede?' · '+h(e.sede):'')+'</span></div></div>';
+ out+='<form id="formEval"><div class="grid3">'+
+  '<div><label>Jefe directo</label><input id="jefeDirecto" maxlength="120" value="'+h(jefeDir)+'" /></div>'+
+  '<div><label>Fecha de ingreso</label><input type="date" id="fIngreso" max="'+new Date().toISOString().slice(0,10)+'" value="'+h(e.fecha_ingreso||'')+'" /></div>'+
+  '<div><label>Antigüedad</label><input class="auto" id="autoAnt" readonly value="'+h(antiguedad(e))+'" data-ref="'+h(e.antiguedad_ref||'')+'" /></div></div>';
+ out+='<div class="grid2"><div><label>Desempeño</label>'+sel('selDes',ev?desempenoDe(ev):0)+'</div>'+
+  '<div><label>Potencial</label>'+sel('selPot',ev?Number(ev.potencial)||0:0)+'</div></div>';
+ out+='<div id="resultadoBox" style="display:none;border-radius:12px;padding:14px 16px;color:#fff;margin:4px 0 14px;font-weight:600"><div id="resultadoNombre" style="font-size:16px"></div><div id="resultadoDesc" style="font-size:13px;font-weight:400;opacity:.95;margin-top:4px"></div></div>';
+ out+='<div class="grid3">'+
+  '<div><label>Cuadrante</label><input class="auto" id="autoCuad" readonly /></div>'+
+  '<div><label>Promotability sugerido</label><textarea class="auto" id="autoPromo" rows="2" readonly></textarea></div>'+
+  '<div><label>Readiness orientativo</label><textarea class="auto" id="autoReady" rows="2" readonly></textarea></div></div>';
+ out+='<label>Feedback recomendado</label><textarea class="auto" id="autoFeed" rows="2" readonly></textarea>';
+ out+='<h2>Plan de desarrollo</h2>';
+ for(const i of[1,2,3]){
+  out+='<div class="plan"><label>'+h(PLANES[i])+' — acciones y seguimiento</label>'+
+  '<textarea id="plan'+i+'_texto" rows="3">'+h(ev?ev['plan'+i+'_texto']||'':'')+'</textarea>'+
+  '<div class="grid2"><div><label>Fecha de inicio</label><input type="date" class="f-ini" id="plan'+i+'_inicio" value="'+h(ev?ev['plan'+i+'_inicio']||'':'')+'" /></div>'+
+  '<div><label>Fecha de término</label><input type="date" class="f-fin" id="plan'+i+'_fin" value="'+h(ev?ev['plan'+i+'_fin']||'':'')+'" /></div></div></div>';
+ }
+ out+='<label>Comentario escrito</label><textarea id="comentario" rows="3" placeholder="Fortalezas, areas de oportunidad, compromisos...">'+h(ev?ev.comentario||'':'')+'</textarea>';
+ out+='<label>Nota de voz</label><div class="voice-box">'+
+  (ev&&ev.audio?'<audio controls src="'+h(ev.audio)+'" style="width:100%;max-width:360px"></audio><p class="muted" style="margin:6px 0">Puedes regrabar abajo.</p>':'')+
+  '<button type="button" class="btn" id="btnRec">Grabar voz</button> '+
+  '<button type="button" class="btn danger" id="btnStop" style="display:none">Detener</button>'+
+  '<p class="muted" id="vozAviso" style="margin-top:8px"></p>'+
+  '<audio id="prevAudio" controls style="display:none;margin-top:8px;width:100%;max-width:360px"></audio></div>';
+ out+='<p class="err" id="formError"></p>';
+ out+='<button class="btn" type="submit">Guardar evaluacion</button> <button class="btn gray" type="button" id="btnCancelar">Cancelar</button></form></div>';
+ document.getElementById('app').innerHTML=out;
+ window.scrollTo(0,0);
+ document.getElementById('btnVolver').onclick=()=>renderEquipo();
+ document.getElementById('btnCancelar').onclick=()=>renderEquipo();
+ const savedCuad=ev?ev.cuadrante:'',savedFeed=ev?ev.feedback||'':'';
+ function setAuto(name){
+  const t=PROMO[name]||['',''];
+  document.getElementById('autoCuad').value=name;
+  document.getElementById('autoPromo').value=t[0];
+  document.getElementById('autoReady').value=t[1];
+  document.getElementById('autoFeed').value=(name&&name===savedCuad&&savedFeed)||((CUADRANTES[name]||{}).desc||'');
+ }
+ function updateResultado(){
+  const d=document.getElementById('selDes').value,p=document.getElementById('selPot').value,box=document.getElementById('resultadoBox');
+  if(!d||!p){box.style.display='none';setAuto('');return;}
+  const name=GRID[p][d];
+  box.style.display='block';
+  box.style.background=CUADRANTES[name].color;
+  document.getElementById('resultadoNombre').textContent=name;
+  document.getElementById('resultadoDesc').textContent=CUADRANTES[name].desc;
+  setAuto(name);
+ }
+ function updateAntiguedad(){
+  const outEl=document.getElementById('autoAnt'),v=document.getElementById('fIngreso').value;
+  outEl.value=v?antiguedad({fecha_ingreso:v}):outEl.dataset.ref;
+ }
+ document.getElementById('selDes').addEventListener('change',updateResultado);
+ document.getElementById('selPot').addEventListener('change',updateResultado);
+ document.getElementById('fIngreso').addEventListener('input',updateAntiguedad);
+ document.querySelectorAll('.plan').forEach(box=>{
+  const ini=box.querySelector('.f-ini'),fin=box.querySelector('.f-fin');
+  const sync=()=>{fin.min=ini.value;};ini.addEventListener('change',sync);sync();
+ });
+ updateResultado();updateAntiguedad();
+
+ let rec=null,chunks=[],audioData=ev?ev.audio||'':'',stream=null;
+ const btnRec=document.getElementById('btnRec'),btnStop=document.getElementById('btnStop'),aviso=document.getElementById('vozAviso');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+  btnRec.disabled=true;btnRec.style.opacity=.5;
+  aviso.textContent='Este navegador no permite grabar nota de voz. Puedes dejar el comentario escrito.';
+ }
+ btnRec.onclick=async()=>{
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio:true});
+   rec=new MediaRecorder(stream);chunks=[];
+   rec.ondataavailable=x=>{if(x.data.size)chunks.push(x.data);};
+   rec.onstop=()=>{
+    const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+    if(blob.size>2500000){aviso.textContent='La nota de voz es muy larga para guardarla en el navegador. Graba una más corta.';}
+    else{const r=new FileReader();r.onload=()=>{audioData=r.result;const a=document.getElementById('prevAudio');a.src=audioData;a.style.display='block';aviso.textContent='Nota de voz lista. Se guardará con la evaluación.';};r.readAsDataURL(blob);}
+    stream.getTracks().forEach(t=>t.stop());
+   };
+   rec.start(250);btnRec.style.display='none';btnStop.style.display='inline-block';aviso.textContent='Grabando…';
+  }catch(err){aviso.textContent='Sin acceso al micrófono. Revisa el permiso del navegador o deja el comentario escrito.';}
+ };
+ btnStop.onclick=()=>{if(rec&&rec.state!=='inactive')rec.stop();btnRec.style.display='inline-block';btnStop.style.display='none';};
+
+ document.getElementById('formEval').onsubmit=evt=>{
+  evt.preventDefault();
+  const err=document.getElementById('formError');err.textContent='';
+  const d=Number(document.getElementById('selDes').value),p=Number(document.getElementById('selPot').value);
+  if(!NIVELES[d]||!NIVELES[p]){err.textContent='Selecciona Desempeño y Potencial.';return;}
+  const fi=document.getElementById('fIngreso').value;
+  if(fi&&fi>new Date().toISOString().slice(0,10)){err.textContent='La fecha de ingreso no puede ser futura.';return;}
+  for(const i of[1,2,3]){
+   const ini=document.getElementById('plan'+i+'_inicio').value,fin=document.getElementById('plan'+i+'_fin').value;
+   if(ini&&fin&&fin<ini){err.textContent=PLANES[i]+': la fecha de término no puede ser antes que la de inicio.';return;}
+  }
+  const cuad=cuadranteDe(d,p);
+  const auto=autoCampos({cuadrante:cuad,feedback:cuad===savedCuad?savedFeed:''});
+  const campos={evaluador_id:u.num,calif_anual:NIVELES[d].toUpperCase(),desempeno:d,potencial:p,cuadrante:cuad,
+   promotability:auto.promotability,readiness:auto.readiness,feedback:auto.feedback,
+   comentario:document.getElementById('comentario').value.trim(),audio:audioData,fecha:ahora()};
+  for(const i of[1,2,3]){
+   campos['plan'+i+'_texto']=document.getElementById('plan'+i+'_texto').value.trim();
+   campos['plan'+i+'_inicio']=document.getElementById('plan'+i+'_inicio').value;
+   campos['plan'+i+'_fin']=document.getElementById('plan'+i+'_fin').value;
+  }
+  if(ev)Object.assign(ev,campos);
+  else db.evaluaciones.push(Object.assign({id:db.nextEvalId++,colaborador_id:e.num,ciclo_id:1},campos));
+  const jd=document.getElementById('jefeDirecto').value.trim();
+  if(jd)e.jefe_directo=jd;
+  if(fi)e.fecha_ingreso=fi;
+  if(saveDB()){renderEquipo();toast('Evaluación guardada: '+e.nombre+' · '+cuad+'.');}
+ };
+}
+
+function renderRH(play){
+ const u=user();if(!u||u.rol!=='rh')return renderLogin('');
+ const colaboradores=db.empleados.filter(e=>e.activo&&!e.rol&&e.num!=='4820'&&e.num!=='9001');
+ const total=colaboradores.length;
+ const evals=db.evaluaciones.length;
+ const voces=db.evaluaciones.filter(e=>e.audio).length;
+ const counts={};db.evaluaciones.forEach(e=>counts[e.cuadrante]=(counts[e.cuadrante]||0)+1);
+ const maxC=Math.max(1,...Object.values(counts),1);
+ const faltan=colaboradores.filter(e=>!evalDe(e.num)).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ const det=db.evaluaciones.slice().reverse();
+ const nots=db.notificaciones.filter(n=>n.para==='9001').slice(-12).reverse();
+ let out=topbar('Panel Recursos Humanos',u.nombre,
+  '<button class="pill light" id="btnExportarExcel" type="button">Exportar Excel</button>'+
+  '<button class="pill" id="btnReiniciar" type="button" style="background:#C03028">Reiniciar datos de prueba</button>');
+ out+='<div class="stats">'+
+  '<div class="stat"><div class="n">'+total+'</div><div class="l">Colaboradores</div></div>'+
+  '<div class="stat"><div class="n" style="color:#3A9B5C">'+evals+'</div><div class="l">Evaluadas</div></div>'+
+  '<div class="stat"><div class="n" style="color:#D94040">'+Math.max(0,total-evals)+'</div><div class="l">Pendientes</div></div>'+
+  '<div class="stat"><div class="n" style="color:#E07820">'+voces+'</div><div class="l">Notas de voz</div></div></div>';
+ out+='<div class="card"><h2>Rendimiento por cuadrante (tiempo real)</h2><p class="muted" style="margin-bottom:10px">Se actualiza con cada evaluacion guardada</p>';
+ if(!evals)out+='<p class="muted">Aun no hay evaluaciones. Importa personal y pide al supervisor evaluar.</p>';
+ for(const name of ORDEN_RH){
+  const n=counts[name]||0,pct=evals?Math.round(n/evals*100):0,pctBar=Math.round(n/maxC*100);
+  out+='<div class="bar-row"><div class="bar-name">'+h(name)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pctBar+'%;background:'+CUADRANTES[name].color+'"></div></div><strong style="min-width:48px">'+n+' <span class="muted" style="font-weight:500">('+pct+'%)</span></strong></div>';
+ }
+ out+='</div>';
+ const avance=total?Math.round(evals/total*100):0;
+ out+='<div class="grid2"><div class="card"><h2>Resumen rapido</h2>'+
+  '<p class="muted">Evaluadas: <strong>'+evals+'</strong> de <strong>'+total+'</strong></p>'+
+  '<p class="muted">Pendientes: <strong style="color:#D94040">'+Math.max(0,total-evals)+'</strong></p>'+
+  '<p class="muted">Notas de voz: <strong style="color:#E07820">'+voces+'</strong></p>'+
+  (total?'<div class="bar-row" style="margin-top:12px"><div class="bar-name">Avance global</div><div class="bar-track"><div class="bar-fill" style="width:'+avance+'%;background:linear-gradient(90deg,#F09030,#3A9B5C)"></div></div><strong>'+avance+'%</strong></div>':'')+
+  '</div>';
+ out+='<div class="card"><h2>Importar personal</h2>'+
+  '<p class="muted" style="margin-bottom:8px">Excel (.xlsx) del cliente con sus encabezados, el mismo archivo en CSV, o CSV simple: numero;nombre;puesto;sede;area;jefe</p>'+
+  '<form id="formImportar"><input type="file" id="archivoCSV" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" required />'+
+  '<button class="btn" type="submit">Importar Excel/CSV</button></form>'+
+  '<p class="muted" id="importMsg" style="margin-top:8px"></p>'+
+  '<h2 style="margin-top:16px">Notificaciones</h2>'+
+  (nots.length?nots.map(n=>'<div class="notif"><strong>'+h(n.titulo)+'</strong> — '+h(n.mensaje)+'<br><small class="muted">'+h(n.fecha)+'</small></div>').join(''):'<p class="muted">Sin notificaciones.</p>')+
+  '</div></div>';
+ out+='<div class="card"><h2>Quien falta por evaluar</h2><div class="scroll"><table><tr><th>No.</th><th>Nombre</th><th>Puesto</th><th>Jefe</th><th></th></tr>';
+ if(!faltan.length)out+='<tr><td colspan="5" style="color:#3A9B5C;font-weight:700">Todo evaluado</td></tr>';
+ for(const f of faltan){
+  out+='<tr><td>'+h(f.num)+'</td><td>'+h(f.nombre)+'</td><td>'+h(f.puesto)+'</td><td>'+h(f.jefe_directo||f.jefe_id||'—')+'</td>'+
+  '<td>'+(f.jefe_id?'<button class="linklike" data-recordar="'+h(f.jefe_id)+'" data-quien="'+h(f.nombre)+'">Recordar</button>':'')+'</td></tr>';
+ }
+ out+='</table></div></div>';
+ out+='<div class="card"><h2>Detalle de evaluaciones</h2><p class="muted" style="margin-bottom:10px">Escuchar abre el audio abajo, sin salir de la pagina</p>'+
+ '<div class="scroll"><table><tr><th>Colaborador</th><th>Cuadrante</th><th>Desempeño / Potencial</th><th>Promotability / Readiness</th><th>Feedback y planes</th><th>Voz</th><th>Fecha</th></tr>';
+ if(!det.length)out+='<tr><td colspan="7">Sin datos</td></tr>';
+ for(const d of det){
+  const e=empDe(d.colaborador_id)||{nombre:d.colaborador_id};
+  const auto=autoCampos(d);
+  out+='<tr><td><strong>'+h(e.nombre)+'</strong><br><span class="muted">'+h(d.colaborador_id)+
+   (e.jefe_directo?' · Jefe: '+h(e.jefe_directo):'')+(antiguedad(e)?' · '+h(antiguedad(e)):'')+'</span></td>'+
+   '<td>'+h(d.cuadrante)+'</td>'+
+   '<td>'+(NIVELES[desempenoDe(d)]||'—')+' / '+(NIVELES[Number(d.potencial)]||'—')+'</td>'+
+   '<td>'+h(auto.promotability)+'<br><span class="muted">'+h(auto.readiness)+'</span></td>'+
+   '<td><details><summary class="linklike">Ver</summary><p>'+h(auto.feedback)+'</p>'+
+   [1,2,3].map(i=>'<p><strong>'+h(PLANES[i])+'</strong> <span class="muted">'+h(fechaMX(d['plan'+i+'_inicio']))+' – '+h(fechaMX(d['plan'+i+'_fin']))+'</span><br>'+h(d['plan'+i+'_texto']||'Sin registro')+'</p>').join('')+
+   '</details></td>'+
+   '<td>'+(d.audio?'<button class="linklike" data-play="'+h(d.colaborador_id)+'">Escuchar</button>':'—')+'</td>'+
+   '<td>'+h(d.fecha)+'</td></tr>';
+ }
+ out+='</table></div>'+(play?audioPanel(play):'')+'</div>';
+ document.getElementById('app').innerHTML=out;
+ bindSalir();
+ window.scrollTo(0,0);
+ document.getElementById('btnExportarExcel').onclick=exportarExcel;
+ document.getElementById('btnReiniciar').onclick=()=>{
+  if(!confirm('Esto borra evaluaciones, notificaciones y personal de prueba. ¿Continuar?'))return;
+  db.evaluaciones=[];db.notificaciones=[];
+  db.empleados=db.empleados.filter(e=>e.num==='4820'||e.num==='9001');
+  notify('9001','Reinicio','Se borraron evaluaciones, notificaciones y personal de prueba.');
+  saveDB();renderRH();toast('Datos de prueba reiniciados.');
+ };
+ document.querySelectorAll('[data-recordar]').forEach(b=>b.onclick=()=>{
+  notify(b.dataset.recordar,'Recordatorio RH','RH te recuerda completar la evaluacion de '+b.dataset.quien);
+  saveDB();toast('Recordatorio enviado al supervisor.');
+ });
+ document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{renderRH(b.dataset.play);const p=document.getElementById('audioPanel');if(p)p.scrollIntoView({behavior:'smooth'});});
+ document.getElementById('formImportar').onsubmit=async evt=>{
+  evt.preventDefault();
+  const file=document.getElementById('archivoCSV').files[0];
+  const msg=document.getElementById('importMsg');
+  if(!file){msg.textContent='Selecciona un archivo Excel (.xlsx) o CSV.';return;}
+  try{
+   const buf=await file.arrayBuffer();
+   const bytes=new Uint8Array(buf);
+   const esExcel=/\.xlsx$/i.test(file.name)||(bytes[0]===0x50&&bytes[1]===0x4B);
+   let res;
+   if(esExcel){
+    const filas=await leerXLSX(buf);
+    if(!filas||!filas.length)throw new Error('xlsx');
+    res=importarFilas(filas);
+   }else{
+    let txt;
+    try{txt=new TextDecoder('utf-8',{fatal:true}).decode(buf);}
+    catch(e){txt=new TextDecoder('windows-1252').decode(buf);}
+    res=importarCSV(txt);
+   }
+   notify('9001','Importacion',res);
+   saveDB();renderRH();toast(res);
+  }catch(e){msg.textContent='No se pudo leer el archivo. Verifica que sea un Excel (.xlsx) o CSV valido.';}
+ };
+}
+
+function parseCSV(txt){
+ if(txt.charCodeAt(0)===0xFEFF)txt=txt.slice(1);
+ const muestra=txt.split(/\r?\n/).slice(0,15).join('\n');
+ let del=',';
+ for(const d of[';','\t'])if(muestra.split(d).length>muestra.split(del).length)del=d;
+ const filas=[];let fila=[],campo='',enComillas=false;
+ for(let i=0;i<txt.length;i++){
+  const c=txt[i];
+  if(enComillas){
+   if(c==='"'){if(txt[i+1]==='"'){campo+='"';i++;}else enComillas=false;}
+   else campo+=c;
+  }else if(c==='"'&&campo==='')enComillas=true;
+  else if(c===del){fila.push(campo.trim());campo='';}
+  else if(c==='\n'||c==='\r'){
+   if(c==='\r'&&txt[i+1]==='\n')i++;
+   fila.push(campo.trim());campo='';filas.push(fila);fila=[];
+  }else campo+=c;
+ }
+ if(campo!==''||fila.length){fila.push(campo.trim());filas.push(fila);}
+ return filas;
+}
+function claveColumna(titulo){
+ const n=norm(titulo);
+ const fijas={colaborador:'nombre',nombre:'nombre',nombredelempleado:'nombre',lider:'jefe_directo',clasificacionninebox:'cuadrante',id:'num',num:'num',no:'num',numero:'num',idhuman:'id_human',puesto:'puesto',
+  jefedirecto:'jefe_directo',fechadeingreso:'fecha_ingreso',fechaingreso:'fecha_ingreso',antiguedad:'antiguedad_ref',
+  desempeno:'desempeno',potencial:'potencial',cuadrante:'cuadrante',comentario:'comentario',sede:'sede',area:'area',
+  promotabilitysugerido:'promotability',promotability:'promotability',readynessorientativo:'readiness',readinessorientativo:'readiness',readiness:'readiness'};
+ if(fijas[n])return fijas[n];
+ if(n.startsWith('feedback'))return'feedback';
+ let i=0;
+ if(n.includes('resultado'))i=3;
+ else if(/91a?180/.test(n))i=2;
+ else if(/0a?90/.test(n))i=1;
+ if(!i)return null;
+ if(n.includes('inicio'))return'plan'+i+'_inicio';
+ if(/termino|fin$|fechafin/.test(n))return'plan'+i+'_fin';
+ return'plan'+i+'_texto';
+}
+function importarCSV(txt){return importarFilas(parseCSV(txt));}
+// Misma logica de importacion para filas de CSV o de Excel (.xlsx).
+function importarFilas(filas){
+ let map={},inicio=0;
+ for(let i=0;i<Math.min(15,filas.length);i++){
+  const claves=filas[i].map(claveColumna);
+  if(claves.includes('nombre')&&(filas[i].map(norm).includes('colaborador')||filas[i].map(norm).includes('lider')||filas[i].map(norm).includes('clasificacionninebox'))){
+   claves.forEach((k,c)=>{if(k&&map[k]===undefined)map[k]=c;});
+   inicio=i+1;break;
+  }
+ }
+ const simple=!Object.keys(map).length;
+ if(simple){
+  map={num:0,nombre:1,puesto:2,sede:3,area:4,jefe_id:5,rol:6};
+  if(/num|empleado|nombre/i.test((filas[0]||[]).join(' ')))inicio=1;
+ }
+ const sups={};
+ db.empleados.filter(e=>e.rol==='supervisor').forEach(s=>sups[norm(s.nombre)]=s.num);
+ const porNombre={};Object.keys(CUADRANTES).forEach(nom=>porNombre[norm(nom)]=nom);
+ let ok=0,conEval=0,omitidas=0;
+ for(const r of filas.slice(inicio)){
+  if(!r.some(v=>v.length))continue;
+  const v=k=>map[k]!==undefined?(r[map[k]]||''):'';
+  const num=(v('num')||v('id_human')).replace(/^EMP-?/i,'');
+  const nombre=v('nombre');
+  if(!num||!nombre){omitidas++;continue;}
+  let e=empDe(num);
+  if(!e){e={num,nombre,puesto:'',sede:'',area:'',jefe_id:'',rol:'',pass:'galeno',activo:1,id_human:'',jefe_directo:'',fecha_ingreso:'',antiguedad_ref:''};db.empleados.push(e);}
+  e.nombre=nombre;
+  for(const k of['puesto','sede','area','id_human','jefe_directo','antiguedad_ref'])if(v(k)!=='')e[k]=v(k);
+  if(fechaISO(v('fecha_ingreso')))e.fecha_ingreso=fechaISO(v('fecha_ingreso'));
+  const jefe=v('jefe_id')||sups[norm(v('jefe_directo'))]||'';
+  if(jefe!=='')e.jefe_id=jefe;
+  if(/^(supervisor|rh)$/i.test(v('rol')))e.rol=v('rol').toLowerCase();
+  ok++;
+  if(simple)continue;
+  let d=nivelNum(v('desempeno')),pot=nivelNum(v('potencial'));
+  if((!d||!pot)&&porNombre[norm(v('cuadrante'))]){
+   const buscado=porNombre[norm(v('cuadrante'))];
+   for(let x=1;x<=3;x++)for(let y=1;y<=3;y++)if(cuadranteDe(x,y)===buscado){d=x;pot=y;}
+  }
+  const prev=evalDe(num);
+  const campos={};
+  if(d&&pot){
+   const cuad=cuadranteDe(d,pot);
+   const auto=autoCampos({cuadrante:cuad,feedback:v('feedback')||((prev&&prev.cuadrante===cuad)?prev.feedback:'')});
+   Object.assign(campos,{calif_anual:NIVELES[d].toUpperCase(),desempeno:d,potencial:pot,cuadrante:cuad},auto);
+  }else if(!prev)continue;
+  for(const i of[1,2,3]){
+   if(v('plan'+i+'_texto')!=='')campos['plan'+i+'_texto']=v('plan'+i+'_texto');
+   for(const t of['inicio','fin'])if(fechaISO(v('plan'+i+'_'+t)))campos['plan'+i+'_'+t]=fechaISO(v('plan'+i+'_'+t));
+  }
+  if(v('comentario')!=='')campos.comentario=v('comentario');
+  if(!Object.keys(campos).length)continue;
+  campos.fecha=ahora();
+  if(prev)Object.assign(prev,campos);
+  else db.evaluaciones.push(Object.assign({id:db.nextEvalId++,colaborador_id:num,evaluador_id:e.jefe_id||'',ciclo_id:1,comentario:'',audio:'',
+   plan1_texto:'',plan1_inicio:'',plan1_fin:'',plan2_texto:'',plan2_inicio:'',plan2_fin:'',plan3_texto:'',plan3_inicio:'',plan3_fin:''},campos));
+  conEval++;
+ }
+ return 'Se importaron/actualizaron '+ok+' registros ('+conEval+' evaluaciones, '+omitidas+' filas omitidas sin ID o nombre).';
+}
+// Filas de exportacion (encabezado + evaluaciones) con todos los campos nuevos; sirve para la exportacion a Excel.
+function datosExportacion(){
+ // Orden y etiquetas del Excel de antes (ninebox_galeno.xlsx) + campos nuevos.
+ const head=['Líder','Nombre del empleado','No.','Puesto','Sede','Área','Desempeño','Potencial','Clasificación Nine Box','Feedback',
+  'Fecha de Ingreso','Antigüedad','ID HUMAN','Promotability sugerido','Readiness orientativo'];
+ for(const i of[1,2,3])head.push(PLANES[i],PLANES[i]+' - fecha inicio',PLANES[i]+' - fecha término');
+ head.push('Comentario','Evaluador','Calificación registrada','Fecha evaluación','Nota de voz');
+ const etqDes={3:'Más de lo esperado',2:'Moderado',1:'Debajo de las expectativas'};
+ const etqPot={3:'Alto',2:'Promedio',1:'Bajo'};
+ const filas=[head];
+ const ordenadas=db.evaluaciones.slice().sort((a,b)=>((empDe(a.colaborador_id)||{}).nombre||'').localeCompare((empDe(b.colaborador_id)||{}).nombre||''));
+ for(const d of ordenadas){
+  const e=empDe(d.colaborador_id)||{};
+  const jefe=empDe(e.jefe_id)||{};
+  const auto=autoCampos(d);
+  const fila=[e.jefe_directo||jefe.nombre||'',e.nombre||'',d.colaborador_id,e.puesto||'',e.sede||'',e.area||'',
+   etqDes[desempenoDe(d)]||'',etqPot[Number(d.potencial)]||'',d.cuadrante,auto.feedback,
+   fechaMX(e.fecha_ingreso),antiguedad(e),e.id_human||'',auto.promotability,auto.readiness];
+  for(const i of[1,2,3])fila.push(d['plan'+i+'_texto']||'',fechaMX(d['plan'+i+'_inicio']),fechaMX(d['plan'+i+'_fin']));
+  fila.push(d.comentario||'',d.evaluador_id||'',d.calif_anual||'',d.fecha||'',d.audio?'Sí':'');
+  filas.push(fila);
+ }
+ return filas;
+}
+function descargar(blob,nombre){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download=nombre;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function exportarExcel(){
+ const filas=datosExportacion();
+ descargar(new Blob([generarXLSX(filas)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'ninebox_galeno.xlsx');
+ toast('Excel exportado con '+(filas.length-1)+' evaluaciones.');
+}
+
+// ---- Excel .xlsx nativo, sin librerias externas ----
+// Leer: se abre el zip, se infla si hace falta y se parsea el XML de la primera hoja.
+async function inflarZip(datos,metodo){
+ if(metodo===0)return datos;
+ if(metodo!==8)throw new Error('metodo zip no soportado');
+ if(typeof DecompressionStream==='undefined')throw new Error('sin DecompressionStream');
+ const stream=new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+ return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function entradasZip(buf){
+ const b=new Uint8Array(buf),dv=new DataView(buf);
+ let eocd=-1;
+ for(let i=b.length-22;i>=Math.max(0,b.length-22-65536);i--){
+  if(dv.getUint32(i,true)===0x06054b50){eocd=i;break;}
+ }
+ if(eocd<0)throw new Error('no es zip');
+ const total=dv.getUint16(eocd+10,true);
+ let p=dv.getUint32(eocd+16,true);
+ const entradas={};
+ for(let n=0;n<total;n++){
+  if(dv.getUint32(p,true)!==0x02014b50)break;
+  const metodo=dv.getUint16(p+10,true);
+  const tamComp=dv.getUint32(p+20,true);
+  const nomLen=dv.getUint16(p+28,true),extraLen=dv.getUint16(p+30,true),comLen=dv.getUint16(p+32,true);
+  const local=dv.getUint32(p+42,true);
+  const nombre=new TextDecoder('utf-8').decode(b.slice(p+46,p+46+nomLen));
+  const nomLocal=dv.getUint16(local+26,true),extraLocal=dv.getUint16(local+28,true);
+  const inicio=local+30+nomLocal+extraLocal;
+  entradas[nombre]={metodo,datos:b.slice(inicio,inicio+tamComp)};
+  p+=46+nomLen+extraLen+comLen;
+ }
+ return entradas;
+}
+function xmlDe(texto){return new DOMParser().parseFromString(texto,'application/xml');}
+function textoNodos(nodo){
+ let txt='';
+ const ts=nodo.getElementsByTagNameNS('*','t');
+ for(let i=0;i<ts.length;i++)txt+=ts[i].textContent;
+ return txt;
+}
+function colIndiceXLSX(ref){
+ const m=/^([A-Z]+)/.exec(String(ref||'').toUpperCase());
+ if(!m)return 0;
+ let n=0;for(const c of m[1])n=n*26+(c.charCodeAt(0)-64);
+ return n-1;
+}
+function colLetraXLSX(i){
+ let s='';i++;
+ while(i>0){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26);}
+ return s;
+}
+async function leerXLSX(buf){
+ const entradas=await entradasZip(buf);
+ const dec=new TextDecoder('utf-8');
+ async function textoEntrada(nombre){
+  const e=entradas[nombre];
+  return e?dec.decode(await inflarZip(e.datos,e.metodo)):null;
+ }
+ const compartidas=[];
+ const ssTxt=await textoEntrada('xl/sharedStrings.xml');
+ if(ssTxt){
+  const sis=xmlDe(ssTxt).getElementsByTagNameNS('*','si');
+  for(let i=0;i<sis.length;i++)compartidas.push(textoNodos(sis[i]));
+ }
+ let hoja=null;
+ const wbTxt=await textoEntrada('xl/workbook.xml');
+ const relsTxt=await textoEntrada('xl/_rels/workbook.xml.rels');
+ if(wbTxt&&relsTxt){
+  const hojas=xmlDe(wbTxt).getElementsByTagNameNS('*','sheet');
+  if(hojas.length){
+   const rid=hojas[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||hojas[0].getAttribute('r:id');
+   const rels=xmlDe(relsTxt).getElementsByTagNameNS('*','Relationship');
+   for(let i=0;i<rels.length;i++){
+    if(rels[i].getAttribute('Id')===rid){
+     const destino=rels[i].getAttribute('Target')||'';
+     hoja=destino.startsWith('/')?destino.slice(1):'xl/'+destino.replace(/^\//,'');
+     break;
+    }
+   }
+  }
+ }
+ if(!hoja||!entradas[hoja]){
+  hoja=entradas['xl/worksheets/sheet1.xml']?'xl/worksheets/sheet1.xml':
+   Object.keys(entradas).find(n=>/^xl\/worksheets\/[^/]+\.xml$/.test(n));
+ }
+ if(!hoja)return null;
+ const hojaTxt=await textoEntrada(hoja);
+ if(!hojaTxt)return null;
+ const filas=[];
+ const rows=xmlDe(hojaTxt).getElementsByTagNameNS('*','row');
+ for(let i=0;i<rows.length;i++){
+  const fila=[];
+  const celdas=rows[i].getElementsByTagNameNS('*','c');
+  for(let j=0;j<celdas.length;j++){
+   const c=celdas[j],idx=colIndiceXLSX(c.getAttribute('r')),tipo=c.getAttribute('t');
+   let valor='';
+   if(tipo==='inlineStr')valor=textoNodos(c);
+   else{
+    const vs=c.getElementsByTagNameNS('*','v');
+    valor=vs.length?vs[0].textContent:'';
+    if(tipo==='s')valor=compartidas[Number(valor)]||'';
+    else if(tipo==='b')valor=valor==='1'?'TRUE':'FALSE';
+    else{const m=/^(-?\d+)(?:\.0+|\.\d+)?$/.exec(valor);if(m&&(/\.0+$/.test(valor)||/^\d{5}\./.test(valor)))valor=m[1];}
+   }
+   fila[idx]=String(valor).trim();
+  }
+  for(let k=0;k<fila.length;k++)if(fila[k]===undefined)fila[k]='';
+  filas.push(fila);
+ }
+ return filas;
+}
+// Escribir: zip minimo valido (metodo store, CRC32) con la hoja "Nine Box".
+const CRC_TABLA=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(datos){
+ let c=0xFFFFFFFF;
+ for(let i=0;i<datos.length;i++)c=CRC_TABLA[(c^datos[i])&0xFF]^(c>>>8);
+ return (c^0xFFFFFFFF)>>>0;
+}
+function zipStore(partes){
+ const enc=new TextEncoder(),trozos=[],central=[];
+ let offset=0;
+ for(const [nombre,contenido] of partes){
+  const nom=enc.encode(nombre),datos=enc.encode(contenido),crc=crc32(datos);
+  const local=new DataView(new ArrayBuffer(30));
+  local.setUint32(0,0x04034b50,true);local.setUint16(4,20,true);local.setUint16(6,0x0800,true);
+  local.setUint16(8,0,true);local.setUint16(10,0,true);local.setUint16(12,0x21,true);
+  local.setUint32(14,crc,true);local.setUint32(18,datos.length,true);local.setUint32(22,datos.length,true);
+  local.setUint16(26,nom.length,true);local.setUint16(28,0,true);
+  trozos.push(new Uint8Array(local.buffer),nom,datos);
+  const cen=new DataView(new ArrayBuffer(46));
+  cen.setUint32(0,0x02014b50,true);cen.setUint16(4,20,true);cen.setUint16(6,20,true);cen.setUint16(8,0x0800,true);
+  cen.setUint16(10,0,true);cen.setUint16(12,0,true);cen.setUint16(14,0x21,true);
+  cen.setUint32(16,crc,true);cen.setUint32(20,datos.length,true);cen.setUint32(24,datos.length,true);
+  cen.setUint16(28,nom.length,true);cen.setUint32(42,offset,true);
+  central.push(new Uint8Array(cen.buffer),nom);
+  offset+=30+nom.length+datos.length;
+ }
+ const tamCentral=central.reduce((s,t)=>s+t.length,0);
+ const fin=new DataView(new ArrayBuffer(22));
+ fin.setUint32(0,0x06054b50,true);
+ fin.setUint16(8,partes.length,true);fin.setUint16(10,partes.length,true);
+ fin.setUint32(12,tamCentral,true);fin.setUint32(16,offset,true);
+ const todos=[...trozos,...central,new Uint8Array(fin.buffer)];
+ const salida=new Uint8Array(todos.reduce((s,t)=>s+t.length,0));
+ let pos=0;for(const t of todos){salida.set(t,pos);pos+=t.length;}
+ return salida;
+}
+function generarXLSX(filas){
+ // Estilo del Excel de antes: titulo combinado, encabezados negros,
+ // clasificacion/feedback con el color del cuadrante. Hoja "NineBox".
+ const cols=Math.max(1,...filas.map(f=>f.length));
+ const ultima=colLetraXLSX(cols-1),totalFilas=filas.length+1;
+ const anchos=[20,26,12,26,16,16,24,14,22,44,16,14,14,24,26,34,16,16,34,16,16,34,16,16,34,16,20,18,16];
+ const colorEstilo={'#FFC000':4,'#6699CC':5,'#55B03E':6,'#FF9300':7,'#F0462E':8};
+ const cuadColor={};
+ for(const nom in CUADRANTES)cuadColor[nom]=colorEstilo[String(CUADRANTES[nom].color).toUpperCase()]||3;
+ let sheet='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+  '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+  '<dimension ref="A1:'+ultima+totalFilas+'"/>'+
+  '<sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'+
+  '<sheetFormatPr defaultRowHeight="15"/><cols>';
+ for(let i=0;i<cols;i++)sheet+='<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(anchos[i]||20)+'" customWidth="1"/>';
+ sheet+='</cols><sheetData>';
+ sheet+='<row r="1" ht="26" customHeight="1"><c r="A1" t="inlineStr" s="2"><is><t xml:space="preserve">Galeno Nine Box · Consolidado</t></is></c></row>';
+ filas.forEach((fila,r)=>{
+  const numFila=r+2;
+  const alto=r===0?30:Math.max(30,Math.min(78,Math.ceil(String(fila[9]||'').length/40)*15));
+  sheet+='<row r="'+numFila+'" ht="'+alto+'" customHeight="1">';
+  for(let c=0;c<cols;c++){
+   let estilo;
+   if(r===0)estilo=1;
+   else if(c===8||c===9)estilo=cuadColor[fila[8]]||3;
+   else if([15,18,21,24].includes(c))estilo=9;
+   else estilo=3;
+   sheet+='<c r="'+colLetraXLSX(c)+numFila+'" t="inlineStr" s="'+estilo+'"><is><t xml:space="preserve">'+h(fila[c]==null?'':fila[c])+'</t></is></c>';
+  }
+  sheet+='</row>';
+ });
+ sheet+='</sheetData><autoFilter ref="A2:'+ultima+totalFilas+'"/>'+
+  '<mergeCells count="1"><mergeCell ref="A1:'+ultima+'1"/></mergeCells></worksheet>';
+ const borde='<border><left style="thin"><color rgb="FFBFBFBF"/></left><right style="thin"><color rgb="FFBFBFBF"/></right><top style="thin"><color rgb="FFBFBFBF"/></top><bottom style="thin"><color rgb="FFBFBFBF"/></bottom></border>';
+ const relleno=rgb=>'<fill><patternFill patternType="solid"><fgColor rgb="'+rgb+'"/><bgColor rgb="'+rgb+'"/></patternFill></fill>';
+ let styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+  '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+  '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font>'+
+  '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'+
+  '<font><b/><sz val="16"/><name val="Calibri"/></font></fonts>'+
+  '<fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+  relleno('FF000000')+relleno('FFFFC000')+relleno('FF6699CC')+relleno('FF55B03E')+relleno('FFFF9300')+relleno('FFF0462E')+
+  '</fills><borders count="2"><border/>'+borde+'</borders>'+
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+  '<cellXfs count="10">'+
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'+
+  '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'+
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>';
+ for(let f=3;f<=7;f++)
+  styles+='<xf numFmtId="0" fontId="1" fillId="'+f+'" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>';
+ styles+='<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'+
+  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ return zipStore([
+  ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+   '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+   '<Default Extension="xml" ContentType="application/xml"/>'+
+   '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+   '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'+
+   '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+  ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+   '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+  ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+   '<sheets><sheet name="NineBox" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+  ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+   '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'+
+   '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+  ['xl/styles.xml',styles],
+  ['xl/worksheets/sheet1.xml',sheet]
+ ]);
+}
+
+const THEME_KEY='galenoNineBoxMark2.theme';
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('themeToggle');if(b)b.textContent=t==='dark'?'☾':'☀';try{localStorage.setItem(THEME_KEY,t);}catch(e){}}
+(function(){let t='dark';try{t=localStorage.getItem(THEME_KEY)||'dark';}catch(e){}applyTheme(t);
+ const b=document.getElementById('themeToggle');if(b)b.onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');})();
+
+loadDB();
+(function inicio(){
+ const u=user();
+ if(!u)renderLogin('');
+ else if(u.rol==='rh')renderRH();
+ else renderEquipo();
+})();
+</script>
+</body>
+</html>
